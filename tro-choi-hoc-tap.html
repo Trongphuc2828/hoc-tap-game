@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trò chơi học tập tương tác</title>
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/906/906175.png" />
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    h1 {
+      font-size: 1.8em;
+      margin-bottom: 10px;
+    }
+    #question {
+      margin: 15px 0;
+      font-size: 1.2em;
+    }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #fff;
+      color: #333;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .options button:hover {
+      background: #ffd700;
+    }
+    #timer {
+      font-size: 1.2em;
+      margin-bottom: 10px;
+      background: rgba(255,255,255,0.2);
+      display: inline-block;
+      padding: 8px 15px;
+      border-radius: 12px;
+    }
+    #shareBtn, #restartBtn {
+      background: #00e676;
+      color: #fff;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 10px;
+    }
+    #logo {
+      width: 80px;
+      border-radius: 50%;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img id="logo" src="https://cdn-icons-png.flaticon.com/512/906/906175.png" alt="Logo học tập" />
+    <h1>🎯 Trò Chơi Học Tập Tương Tác 🎯</h1>
+    <p id="timer">⏳ 60s</p>
+    <div id="question"></div>
+    <div class="options"></div>
+    <p id="score">Điểm: 0</p>
+    <button id="restartBtn">Chơi lại</button>
+    <button id="shareBtn">Chia sẻ kết quả</button>
+  </div>
+
+  <audio id="correctSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_9a9c3f20d9.mp3?filename=correct-2-46134.mp3"></audio>
+  <audio id="wrongSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_b4f5b58acb.mp3?filename=error-126627.mp3"></audio>
+
+  <script>
+    const questions = [
+      { q: '1 + 1 = ?', options: ['1', '2', '3', '4'], answer: '2' },
+      { q: 'Thủ đô của Việt Nam là?', options: ['Hà Nội', 'TP.HCM', 'Huế', 'Đà Nẵng'], answer: 'Hà Nội' },
+      { q: '5 × 3 = ?', options: ['15', '10', '12', '13'], answer: '15' },
+      { q: 'Trái đất quay quanh?', options: ['Mặt Trăng', 'Mặt Trời', 'Sao Hỏa', 'Sao Kim'], answer: 'Mặt Trời' },
+      { q: 'Quốc kỳ Việt Nam có màu gì?', options: ['Đỏ vàng', 'Xanh đỏ', 'Trắng đỏ', 'Vàng xanh'], answer: 'Đỏ vàng' },
+      { q: '10 × 10 = ?', options: ['100', '10', '20', '1000'], answer: '100' },
+      { q: 'Ai là người sáng lập Facebook?', options: ['Bill Gates', 'Mark Zuckerberg', 'Steve Jobs', 'Elon Musk'], answer: 'Mark Zuckerberg' },
+      { q: 'Nước sôi ở bao nhiêu độ C?', options: ['50', '80', '100', '120'], answer: '100' },
+      { q: 'Hình vuông có bao nhiêu cạnh?', options: ['3', '4', '5', '6'], answer: '4' },
+      { q: 'Việt Nam thuộc châu lục nào?', options: ['Á', 'Âu', 'Phi', 'Mỹ'], answer: 'Á' }
+    ];
+
+    let index = 0;
+    let score = 0;
+    let time = 60;
+    let timer;
+
+    const qElement = document.getElementById('question');
+    const optionsElement = document.querySelector('.options');
+    const scoreElement = document.getElementById('score');
+    const timerElement = document.getElementById('timer');
+    const correctSound = document.getElementById('correctSound');
+    const wrongSound = document.getElementById('wrongSound');
+
+    function startTimer() {
+      timer = setInterval(() => {
+        time--;
+        timerElement.textContent = `⏳ ${time}s`;
+        if (time <= 0) endGame();
+      }, 1000);
+    }
+
+    function showQuestion() {
+      if (index >= questions.length) return endGame();
+      const q = questions[index];
+      qElement.textContent = q.q;
+      optionsElement.innerHTML = '';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(opt);
+        optionsElement.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(opt) {
+      if (opt === questions[index].answer) {
+        score++;
+        correctSound.play();
+      } else {
+        wrongSound.play();
+        score--;
+      }
+      scoreElement.textContent = `Điểm: ${score}`;
+      index++;
+      showQuestion();
+    }
+
+    function endGame() {
+      clearInterval(timer);
+      qElement.textContent = `🎉 Hết giờ! Bạn đạt ${score} điểm.`;
+      optionsElement.innerHTML = '';
+    }
+
+    document.getElementById('restartBtn').onclick = () => {
+      index = 0;
+      score = 0;
+      time = 60;
+      clearInterval(timer);
+      scoreElement.textContent = 'Điểm: 0';
+      showQuestion();
+      startTimer();
+    };
+
+    document.getElementById('shareBtn').onclick = async () => {
+      const link = `${window.location.href.split('?')[0]}?score=${score}`;
+      if (navigator.share) {
+        await navigator.share({ title: 'Trò chơi học tập', text: `Tôi đạt ${score} điểm!`, url: link });
+      } else {
+        navigator.clipboard.writeText(link);
+        alert('Link kết quả đã được sao chép!');
+      }
+    };
+
+    showQuestion();
+    startTimer();
+  </script>
+</body>
+</html>
